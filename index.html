@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>SHABAB TOP-UP | Free Fire Diamonds</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e31;--panel2:#1b2a40;--gold:#ffb52e;--text:#f7f8fb;--muted:#aab6c8;--line:#2b3b52}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#25334a 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:18px 15px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.5px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#ffd36c,#f28b13);display:grid;place-items:center;color:#172033;font-size:23px}
+.pill{font-size:12px;color:#b9f4d1;background:#153b30;border:1px solid #24634d;padding:6px 10px;border-radius:99px}
+.hero{border:1px solid #35465e;border-radius:22px;padding:23px 20px;background:linear-gradient(120deg,#1d2c42,#111b2b 65%);overflow:hidden;position:relative}
+.eyebrow{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:1.5px}.hero h1{font-size:clamp(28px,7vw,43px);line-height:1.05;margin:9px 0}.hero p{color:var(--muted);margin:9px 0 0;max-width:440px;font-size:14px}
+.hero .diamond{position:absolute;right:16px;top:25px;font-size:74px;opacity:.17}
+.section{margin-top:22px}.section h2{font-size:18px;margin:0 0 12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px}
+label{display:block;font-size:13px;color:#dce4ef;margin:0 0 7px;font-weight:650}
+input,select{width:100%;padding:13px 12px;border-radius:11px;border:1px solid #40516a;background:#0c1626;color:white;font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}.hint{font-size:12px;color:var(--muted);margin-top:7px}
+.packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.package{border:1px solid #34455d;background:#17253a;border-radius:13px;padding:14px 10px;text-align:left;color:white;cursor:pointer;min-height:75px}
+.package strong{display:block;font-size:16px}.package span{font-size:12px;color:var(--muted)}.package.selected{border:2px solid var(--gold);background:#2a2a29}
+.payrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pay{padding:13px;border:1px solid #40516a;background:#17253a;color:white;border-radius:12px;font-weight:750;cursor:pointer}.pay.selected{border:2px solid var(--gold)}
+.summary{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.summary:last-child{border:0}.muted{color:var(--muted)}
+button.primary{width:100%;border:0;border-radius:13px;padding:15px;background:linear-gradient(90deg,#ffd36c,#ff9f1c);font-size:16px;font-weight:900;color:#172033;cursor:pointer;margin-top:14px}
+.notice{border:1px solid #6d5429;background:#332817;color:#ffe2a6;padding:12px;border-radius:12px;font-size:12px;line-height:1.55}
+footer{text-align:center;color:#8492a7;font-size:12px;padding:24px 8px}
+@media(min-width:600px){.packages{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">◆</div><span>SHABAB TOP-UP</span></div><span class="pill">● ORDER PORTAL</span></header>
+<section class="hero"><div class="diamond">💎</div><div class="eyebrow">FREE FIRE TOP-UP</div><h1>Diamonds<br>Top-Up</h1><p>আপনার Player UID দিয়ে প্যাকেজ নির্বাচন করুন। অর্ডার সাবমিট করার আগে সব তথ্য যাচাই করুন।</p></section>
+
+<section class="section"><h2>১. Player Information</h2><div class="card"><label for="uid">Free Fire Player UID</label><input id="uid" inputmode="numeric" placeholder="আপনার Player UID লিখুন" maxlength="20"><div class="hint">শুধু Player UID দিন। কখনোই Garena/Facebook/Google পাসওয়ার্ড দেবেন না।</div></div></section>
+
+<section class="section"><h2>২. Diamond Package</h2><div class="packages" id="packages">
+<button class="package selected" data-pack="100 Diamonds" data-price="0"><strong>💎 100 Diamonds</strong><span>Demo price</span></button>
+<button class="package" data-pack="210 Diamonds" data-price="0"><strong>💎 210 Diamonds</strong><span>Demo price</span></button>
+<button class="package" data-pack="520 Diamonds" data-price="0"><strong>💎 520 Diamonds</strong><span>Demo price</span></button>
+<button class="package" data-pack="1080 Diamonds" data-price="0"><strong>💎 1080 Diamonds</strong><span>Demo price</span></button>
+<button class="package" data-pack="2200 Diamonds" data-price="0"><strong>💎 2200 Diamonds</strong><span>Demo price</span></button>
+<button class="package" data-pack="Weekly Membership" data-price="0"><strong>👑 Weekly Membership</strong><span>Demo price</span></button>
+</div><div class="hint">এগুলো নমুনা প্যাকেজ। অনুমোদিত সরবরাহকারী ও যাচাইকৃত মূল্য যোগ না করা পর্যন্ত অর্ডার বাস্তবে পূরণ হবে না।</div></section>
+
+<section class="section"><h2>৩. Payment Method</h2><div class="payrow"><button class="pay selected" data-pay="bKash">bKash</button><button class="pay" data-pay="Nagad">Nagad</button></div><div class="hint">এখানে এখনো কোনো টাকা পাঠাবেন না। লাইভ পেমেন্ট চালুর আগে অনুমোদিত মার্চেন্ট অ্যাকাউন্ট ও নিরাপদ payment gateway সংযোগ প্রয়োজন।</div></section>
+
+<section class="section"><h2>৪. Order Summary</h2><div class="card"><div class="summary"><span class="muted">Package</span><strong id="sumPack">100 Diamonds</strong></div><div class="summary"><span class="muted">Payment</span><strong id="sumPay">bKash</strong></div><div class="summary"><span class="muted">Price</span><strong>Not set</strong></div><button class="primary" id="order">Preview Order</button><p class="hint" id="result" aria-live="polite">এটি শুধু অর্ডার প্রিভিউ; কোনো পেমেন্ট বা ডায়মন্ড ডেলিভারি হবে না।</p></div></section>
+
+<section class="section"><div class="notice"><strong>গুরুত্বপূর্ণ:</strong> এটি একটি mobile-friendly starter demo। বাস্তবে Free Fire ডায়মন্ড বিক্রির আগে Garena/অনুমোদিত distributor-এর অনুমতি, সঠিক প্যাকেজ মূল্য, server-side order system এবং bKash/Nagad-এর অনুমোদিত merchant payment gateway লাগবে। ব্যক্তিগত নম্বরে টাকা নেওয়া বা ভুয়া payment confirmation দেখানো যাবে না। ব্যবসা ও পেমেন্ট সেটআপে অভিভাবক/আইনগতভাবে যোগ্য প্রাপ্তবয়স্কের সহায়তা নাও।</div></section>
+<footer>© 2026 SHABAB TOP-UP · Unofficial demo — not affiliated with Garena</footer>
+</div>
+<script>
+let selectedPack='100 Diamonds', selectedPay='bKash';
+document.querySelectorAll('.package').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.package').forEach(x=>x.classList.remove('selected'));
+ btn.classList.add('selected'); selectedPack=btn.dataset.pack;
+ document.getElementById('sumPack').textContent=selectedPack;
+}));
+document.querySelectorAll('.pay').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.pay').forEach(x=>x.classList.remove('selected'));
+ btn.classList.add('selected'); selectedPay=btn.dataset.pay;
+ document.getElementById('sumPay').textContent=selectedPay;
+}));
+document.getElementById('order').addEventListener('click',()=>{
+ const uid=document.getElementById('uid').value.trim();
+ const out=document.getElementById('result');
+ if(!/^[0-9]{5,20}$/.test(uid)){out.textContent='সঠিক Player UID লিখুন (৫–২০টি সংখ্যা)।';return;}
+ out.textContent=`ডেমো অর্ডার প্রিভিউ: UID ${uid} · ${selectedPack} · ${selectedPay}। এটি জমা বা পেমেন্ট করা হয়নি; সাইটটি এখনো live top-up-এর জন্য সংযুক্ত নয়।`;
+});
+</script>
+</body></html>
