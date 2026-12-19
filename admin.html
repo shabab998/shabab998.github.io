@@ -1,1 +1,186 @@
-.select('order_number,player_uid,package_name,amount_bdt,payment_method,transaction_id,status,payment_status,delivery_status,provider_order_id')
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shabab Top-Up Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#101827;color:white;margin:0;padding:15px}
+h2{color:#38d9a9}
+.box{background:#1d293b;padding:15px;border-radius:10px;margin-bottom:15px}
+input,button,select{padding:11px;border-radius:6px;border:0;margin:5px}
+input{width:90%;max-width:300px}
+button{background:#16a085;color:white;font-weight:bold}
+.tablebox{overflow-x:auto;background:#1d293b;border-radius:10px}
+table{border-collapse:collapse;min-width:1050px;width:100%}
+th,td{padding:12px;border:1px solid #405069;text-align:left}
+th{background:#263b50}
+select{background:#fff;color:#111}
+#message{color:#ffd166}
+</style>
+</head>
+<body>
+
+<h2>Shabab Top-Up Admin</h2>
+
+<div class="box" id="loginBox">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Email"><br>
+<input id="password" type="password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div class="box" id="dashboard" style="display:none">
+<h3>Order Dashboard</h3>
+<button onclick="loadOrders()">Refresh Orders</button>
+<button onclick="logout()">Logout</button>
+<p id="message"></p>
+</div>
+
+<div class="tablebox" id="ordersBox" style="display:none">
+<table>
+<thead>
+<tr>
+<th>Order No</th>
+<th>Player UID</th>
+<th>Package</th>
+<th>Amount</th>
+<th>Payment</th>
+<th>Transaction ID</th>
+<th>Order Status</th>
+<th>Payment Status</th>
+<th>Delivery Status</th>
+<th>Provider Order ID</th>
+</tr>
+</thead>
+<tbody id="orders"></tbody>
+</table>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://fdqxgzojzpxcryddjqec.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uGZ0L6CCpzLiCNquBceVvg_P5Xa1waj';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function safe(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;',
+    '"':'&quot;', "'":'&#39;'
+  }[c]));
+}
+
+async function login() {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const msg = document.getElementById('loginMessage');
+  msg.textContent = 'Logging in...';
+
+  const {data, error} = await db.auth.signInWithPassword({
+    email, password
+  });
+
+  if(error) {
+    msg.textContent = 'Login failed: ' + error.message;
+    return;
+  }
+
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('ordersBox').style.display = 'block';
+  loadOrders();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  location.reload();
+}
+
+function makeSelect(value, field, options) {
+  return `<select data-field="${field}">
+    ${options.map(option =>
+      `<option value="${option}" ${value === option ? 'selected' : ''}>${option}</option>`
+    ).join('')}
+  </select>`;
+}
+
+async function loadOrders() {
+  const message = document.getElementById('message');
+  const tbody = document.getElementById('orders');
+  message.textContent = 'Loading orders...';
+
+  const {data, error} = await db
+    .from('orders')
+    .select('order_number,player_uid,package_name,amount_bdt,payment_method,transaction_id,status,payment_status,delivery_status,provider_order_id')
+    .order('order_number', {ascending:false});
+
+  if(error) {
+    message.textContent = 'Error: ' + error.message;
+    return;
+  }
+
+  tbody.innerHTML = '';
+
+  data.forEach(order => {
+    const tr = document.createElement('tr');
+    tr.dataset.order = order.order_number;
+
+    tr.innerHTML = `
+      <td>${safe(order.order_number)}</td>
+      <td>${safe(order.player_uid)}</td>
+      <td>${safe(order.package_name)}</td>
+      <td>৳${safe(order.amount_bdt)}</td>
+      <td>${safe(order.payment_method)}</td>
+      <td>${safe(order.transaction_id)}</td>
+      <td>${makeSelect(order.status || 'Pending','status',['Pending','Completed','Cancelled'])}</td>
+      <td>${makeSelect(order.payment_status || 'Pending','payment_status',['Pending','Paid','Rejected'])}</td>
+      <td>${makeSelect(order.delivery_status || 'Pending','delivery_status',['Pending','Delivered','Failed'])}</td>
+      <td>${safe(order.provider_order_id || '-')}</td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+
+  message.textContent = data.length + ' orders loaded. Status change korle auto-save hobe.';
+}
+
+document.getElementById('orders').addEventListener('change', async function(event) {
+  if(event.target.tagName !== 'SELECT') return;
+
+  const select = event.target;
+  const row = select.closest('tr');
+  const orderNumber = row.dataset.order;
+  const field = select.dataset.field;
+  const value = select.value;
+
+  document.getElementById('message').textContent = 'Saving...';
+  select.disabled = true;
+
+  const {error} = await db
+    .from('orders')
+    .update({[field]: value})
+    .eq('order_number', orderNumber);
+
+  select.disabled = false;
+
+  if(error) {
+    document.getElementById('message').textContent = 'Save failed: ' + error.message;
+  } else {
+    document.getElementById('message').textContent = field + ' saved successfully.';
+  }
+});
+
+db.auth.getSession().then(({data}) => {
+  if(data.session) {
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    document.getElementById('ordersBox').style.display = 'block';
+    loadOrders();
+  }
+});
+</script>
+</body>
+</html>
