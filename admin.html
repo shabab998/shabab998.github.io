@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shabab Top-Up Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  background:#101827;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+.container{
+  max-width:900px;
+  margin:30px auto;
+}
+h1,h2{color:#38d9ff}
+.card{
+  background:#202f46;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+input{
+  width:100%;
+  padding:14px;
+  margin:10px 0;
+  border:0;
+  border-radius:7px;
+  background:#101827;
+  color:white;
+}
+button{
+  padding:12px 18px;
+  border:0;
+  border-radius:7px;
+  background:#00c8e8;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px;
+}
+button:disabled{opacity:.6}
+#message{color:#38d9ff}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+th,td{
+  padding:12px;
+  border-bottom:1px solid #45546b;
+  text-align:left;
+}
+th{color:#38d9ff}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>SHABAB TOP-UP</h1>
+<h2>Admin Dashboard</h2>
+
+<div class="card" id="loginBox">
+  <h2>Admin Login</h2>
+
+  <input id="email" type="email"
+  placeholder="Admin Email" required>
+
+  <input id="password" type="password"
+  placeholder="Admin Password" required>
+
+  <button id="loginBtn" onclick="login()">Login</button>
+
+  <p id="message"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+  <div class="card">
+    <h2>অর্ডার ম্যানেজমেন্ট</h2>
+    <button onclick="loadOrders()">Refresh Orders</button>
+    <button onclick="logout()">Logout</button>
+    <p id="orderMessage"></p>
+  </div>
+
+  <div class="card">
+    <h2>Customer Orders</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order No.</th>
+            <th>Player UID</th>
+            <th>Package</th>
+            <th>Amount</th>
+            <th>Payment</th>
+            <th>Transaction ID</th>
+          </tr>
+        </thead>
+        <tbody id="ordersList"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://fdqxgzojzpxcryddjqec.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_uG0ZL6CCpzLiCNquBceVvg_P5Xa1waj";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login(){
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+  const button = document.getElementById("loginBtn");
+
+  if(!email || !password){
+    message.textContent = "Email ও Password লিখুন।";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Login হচ্ছে...";
+
+  const {data,error} = await db.auth.signInWithPassword({
+    email:email,
+    password:password
+  });
+
+  button.disabled = false;
+
+  if(error){
+    message.textContent = "Login Error: " + error.message;
+    return;
+  }
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  await loadOrders();
+}
+
+async function loadOrders(){
+
+  const orderMessage = document.getElementById("orderMessage");
+  const list = document.getElementById("ordersList");
+
+  orderMessage.textContent = "অর্ডার লোড হচ্ছে...";
+  list.replaceChildren();
+
+  const {data,error} = await db
+    .from("orders")
+    .select("order_number,player_uid,package_name,amount_bdt,payment_method,transaction_id")
+    .order("order_number",{ascending:false});
+
+  if(error){
+    orderMessage.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    orderMessage.textContent = "এখনো কোনো অর্ডার নেই।";
+    return;
+  }
+
+  data.forEach(order => {
+
+    const tr = document.createElement("tr");
+
+    const values = [
+      order.order_number,
+      order.player_uid,
+      order.package_name,
+      "৳" + order.amount_bdt,
+      order.payment_method,
+      order.transaction_id
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value ?? "";
+      tr.appendChild(td);
+    });
+
+    list.appendChild(tr);
+  });
+
+  orderMessage.textContent =
+    "মোট অর্ডার: " + data.length;
+}
+
+async function logout(){
+
+  await db.auth.signOut();
+
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("password").value = "";
+  document.getElementById("message").textContent = "";
+}
+
+</script>
+</body>
+</html>
