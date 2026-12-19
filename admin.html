@@ -5,16 +5,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shabab Top-Up Admin</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 body{background:#101827;color:white;font-family:Arial;padding:15px}
 h2{color:#38d9a9}
 .box{background:#1d293b;padding:15px;border-radius:10px;margin:12px 0}
-input,button,select{padding:11px;margin:5px;border-radius:6px}
+input,button,select{padding:12px;margin:5px;border-radius:6px}
 input{width:90%;max-width:300px}
-button{background:#16a085;color:white;border:0}
+button{background:#16a085;color:white;border:0;font-weight:bold}
 .tablebox{overflow-x:auto}
 table{border-collapse:collapse;min-width:1100px;width:100%}
 th,td{padding:12px;border:1px solid #405069}
@@ -75,9 +74,9 @@ const db = window.supabase.createClient(
 const el = id => document.getElementById(id);
 
 async function login(){
-  el('loginMessage').textContent='Login হচ্ছে...';
+  el('loginMessage').textContent='Logging in...';
 
-  const {error} = await db.auth.signInWithPassword({
+  const {error}=await db.auth.signInWithPassword({
     email:el('email').value.trim(),
     password:el('password').value
   });
@@ -113,15 +112,15 @@ function addStatus(row,order,field,options){
   const select=document.createElement('select');
 
   options.forEach(value=>{
-    const op=document.createElement('option');
-    op.value=value;
-    op.textContent=value;
-    select.appendChild(op);
+    const option=document.createElement('option');
+    option.value=value;
+    option.textContent=value;
+    select.appendChild(option);
   });
 
   select.value=order[field] || 'Pending';
 
-  select.onchange=async()=>{
+  select.addEventListener('change',async()=>{
     select.disabled=true;
     el('message').textContent='Saving...';
 
@@ -132,20 +131,20 @@ function addStatus(row,order,field,options){
     select.disabled=false;
 
     if(error){
-      el('message').textContent='Save error: '+error.message;
+      el('message').textContent='Save failed: '+error.message;
       select.value=order[field] || 'Pending';
     }else{
       order[field]=select.value;
       el('message').textContent='Saved successfully!';
     }
-  };
+  });
 
   td.appendChild(select);
   row.appendChild(td);
 }
 
 async function loadOrders(){
-  el('message').textContent='Loading...';
+  el('message').textContent='Loading orders...';
   el('orders').innerHTML='';
 
   const {data,error}=await db.from('orders')
@@ -184,19 +183,21 @@ async function loadOrders(){
   el('message').textContent=data.length+' orders loaded.';
 }
 
-el('loginBtn').onclick=login;
-el('refreshBtn').onclick=loadOrders;
-el('logoutBtn').onclick=logout;
+el('loginBtn').addEventListener('click',login);
+el('refreshBtn').addEventListener('click',loadOrders);
+el('logoutBtn').addEventListener('click',logout);
 
 db.auth.getSession().then(({data,error})=>{
   if(error){
     el('loginMessage').textContent=error.message;
     return;
   }
-  if(data.session) showDashboard();
+
+  if(data.session){
+    showDashboard();
+  }
 });
 </script>
 
 </body>
 </html>
-
