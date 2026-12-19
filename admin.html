@@ -1,4 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shabab Top-Up Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body{background:#101827;color:white;font-family:Arial;padding:15px}
+h2{color:#38d9a9}
+.box{background:#1d293b;padding:15px;border-radius:10px;margin:12px 0}
+input,button,select{padding:11px;margin:5px;border-radius:6px}
+input{width:90%;max-width:300px}
+button{background:#16a085;color:white;border:0}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;min-width:1100px;width:100%}
+th,td{padding:12px;border:1px solid #405069}
+th{background:#263b50}
+select{background:white;color:black}
+#message{color:#ffd166}
+</style>
+</head>
+
+<body>
+
+<h2>Shabab Top-Up Admin</h2>
+
+<div class="box" id="loginBox">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Email"><br>
+<input id="password" type="password" placeholder="Password"><br>
+<button id="loginBtn">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div class="box" id="dashboard" style="display:none">
+<h3>Order Dashboard</h3>
+<button id="refreshBtn">Refresh Orders</button>
+<button id="logoutBtn">Logout</button>
+<p id="message"></p>
+</div>
+
+<div class="tablebox" id="ordersBox" style="display:none">
+<table>
+<thead>
+<tr>
+<th>Order No</th>
+<th>Player UID</th>
+<th>Package</th>
+<th>Amount</th>
+<th>Payment</th>
+<th>Transaction ID</th>
+<th>Order Status</th>
+<th>Payment Status</th>
+<th>Delivery Status</th>
+<th>Provider Order ID</th>
+</tr>
+</thead>
+<tbody id="orders"></tbody>
+</table>
+</div>
+
+<script>
 const SUPABASE_URL = 'https://fdqxgzojzpxcryddjqec.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uGZ0L6CCpzLiCNquBceVvg_P5Xa1waj';
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const el = id => document.getElementById(id);
+
+async function login(){
+  el('loginMessage').textContent='Login হচ্ছে...';
+
+  const {error} = await db.auth.signInWithPassword({
+    email:el('email').value.trim(),
+    password:el('password').value
+  });
+
+  if(error){
+    el('loginMessage').textContent=error.message;
+    return;
+  }
+
+  showDashboard();
+}
+
+function showDashboard(){
+  el('loginBox').style.display='none';
+  el('dashboard').style.display='block';
+  el('ordersBox').style.display='block';
+  loadOrders();
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+function addText(row,value){
+  const td=document.createElement('td');
+  td.textContent=value ?? '-';
+  row.appendChild(td);
+}
+
+function addStatus(row,order,field,options){
+  const td=document.createElement('td');
+  const select=document.createElement('select');
+
+  options.forEach(value=>{
+    const op=document.createElement('option');
+    op.value=value;
+    op.textContent=value;
+    select.appendChild(op);
+  });
+
+  select.value=order[field] || 'Pending';
+
+  select.onchange=async()=>{
+    select.disabled=true;
+    el('message').textContent='Saving...';
+
+    const {error}=await db.from('orders')
+      .update({[field]:select.value})
+      .eq('order_number',order.order_number);
+
+    select.disabled=false;
+
+    if(error){
+      el('message').textContent='Save error: '+error.message;
+      select.value=order[field] || 'Pending';
+    }else{
+      order[field]=select.value;
+      el('message').textContent='Saved successfully!';
+    }
+  };
+
+  td.appendChild(select);
+  row.appendChild(td);
+}
+
+async function loadOrders(){
+  el('message').textContent='Loading...';
+  el('orders').innerHTML='';
+
+  const {data,error}=await db.from('orders')
+    .select('order_number,player_uid,package_name,amount_bdt,payment_method,transaction_id,status,payment_status,delivery_status,provider_order_id')
+    .order('order_number',{ascending:false});
+
+  if(error){
+    el('message').textContent='Error: '+error.message;
+    return;
+  }
+
+  data.forEach(order=>{
+    const row=document.createElement('tr');
+
+    addText(row,order.order_number);
+    addText(row,order.player_uid);
+    addText(row,order.package_name);
+    addText(row,'৳'+order.amount_bdt);
+    addText(row,order.payment_method);
+    addText(row,order.transaction_id);
+
+    addStatus(row,order,'status',
+      ['Pending','Completed','Cancelled']);
+
+    addStatus(row,order,'payment_status',
+      ['Pending','Paid','Rejected']);
+
+    addStatus(row,order,'delivery_status',
+      ['Pending','Delivered','Failed']);
+
+    addText(row,order.provider_order_id);
+
+    el('orders').appendChild(row);
+  });
+
+  el('message').textContent=data.length+' orders loaded.';
+}
+
+el('loginBtn').onclick=login;
+el('refreshBtn').onclick=loadOrders;
+el('logoutBtn').onclick=logout;
+
+db.auth.getSession().then(({data,error})=>{
+  if(error){
+    el('loginMessage').textContent=error.message;
+    return;
+  }
+  if(data.session) showDashboard();
+});
+</script>
+
+</body>
+</html>
+
