@@ -7,22 +7,23 @@
 <title>Shabab Top-Up Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
-.box{max-width:950px;margin:25px auto;background:#1d293b;padding:20px;border-radius:12px}
+body{margin:0;background:#101827;color:white;font-family:Arial;padding:18px}
+.box{max-width:1000px;margin:25px auto;background:#1d293b;padding:20px;border-radius:12px}
 h2{color:#38d9a9;text-align:center}
-input,button{width:100%;padding:13px;margin:8px 0;border:0;border-radius:7px;box-sizing:border-box}
-button{background:#12b886;color:white;font-weight:bold;font-size:16px}
+input,button,select{padding:12px;margin:8px 0;border:0;border-radius:7px;box-sizing:border-box}
+input,select{width:100%}
+button{width:100%;background:#12b886;color:white;font-weight:bold}
 .logout{background:#e03131}
-table{width:100%;border-collapse:collapse;margin-top:15px;min-width:650px}
-th,td{padding:11px;border:1px solid #526078;text-align:left}
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:850px}
+th,td{padding:10px;border:1px solid #526078;text-align:left}
 th{background:#26364e}
 .tablewrap{overflow-x:auto}
 #dashboard{display:none}
-#message{text-align:center;color:#ffd43b}
+#message,#orderMessage{color:#ffd43b}
+.status{min-width:125px}
 </style>
 </head>
 <body>
-
 <div class="box">
 <h2>SHABAB TOP-UP ADMIN</h2>
 
@@ -49,6 +50,7 @@ th{background:#26364e}
 <th>Amount</th>
 <th>Payment</th>
 <th>Transaction ID</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody id="orders"></tbody>
@@ -85,9 +87,8 @@ return;
 
 showMessage('Login হচ্ছে...');
 
-const {data,error}=await db.auth.signInWithPassword({
-email:email,
-password:password
+const {error}=await db.auth.signInWithPassword({
+email,password
 });
 
 if(error){
@@ -109,7 +110,7 @@ tbody.replaceChildren();
 
 const {data,error}=await db
 .from('orders')
-.select('order_number,player_uid,package_name,amount_bdt,payment_method,transaction_id')
+.select('order_number,player_uid,package_name,amount_bdt,payment_method,transaction_id,status')
 .order('order_number',{ascending:false});
 
 if(error){
@@ -136,11 +137,47 @@ td.textContent=value ?? '';
 tr.appendChild(td);
 });
 
+const statusCell=document.createElement('td');
+const select=document.createElement('select');
+select.className='status';
+
+['Pending','Completed','Cancelled'].forEach(status=>{
+const option=document.createElement('option');
+option.value=status;
+option.textContent=status;
+select.appendChild(option);
+});
+
+select.value=order.status || 'Pending';
+
+select.addEventListener('change',async()=>{
+select.disabled=true;
+message.textContent='Status সেভ হচ্ছে...';
+
+const {error}=await db
+.from('orders')
+.update({status:select.value})
+.eq('order_number',order.order_number);
+
+select.disabled=false;
+
+if(error){
+message.textContent='Status সেভ হয়নি: '+error.message;
+select.value=order.status || 'Pending';
+return;
+}
+
+order.status=select.value;
+message.textContent='Status সফলভাবে সেভ হয়েছে!';
+});
+
+statusCell.appendChild(select);
+tr.appendChild(statusCell);
 tbody.appendChild(tr);
 });
 
 message.textContent=data.length ?
-'সব অর্ডার দেখানো হচ্ছে।' :
+'অর্ডারগুলো লোড হয়েছে। Status পরিবর্তন করতে পারবেন।' :
 'এখনো কোনো অর্ডার নেই।';
 }
 
